@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=390, initial-scale=1.0" />
+  <title>Mumbai Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #060810;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .phone {
+      width: 390px;
+      background: #0A0C10;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── Status Bar ── */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .status-time {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      color: #888FA0;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 8px 22px 0;
+    }
+    .explorer-badge {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      color: #5A6070;
+      letter-spacing: 1.4px;
+      margin-bottom: 6px;
+    }
+    .header-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #E8EAF0;
+      letter-spacing: -0.5px;
+    }
+    .header-sub {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      color: #5A6070;
+      margin-top: 4px;
+    }
+
+    /* ── Search ── */
+    .search-wrap {
+      margin: 14px 22px 0;
+      position: relative;
+      z-index: 50;
+    }
+    .search-bar {
+      width: 100%;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px;
+      padding: 15px 20px 15px 48px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #E8EAF0;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-bar::placeholder { color: #5A6070; }
+    .search-bar:focus { border-color: #4A5A80; }
+    .search-icon {
+      position: absolute;
+      left: 17px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .search-results {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0; right: 0;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 22px;
+      overflow: hidden;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    .search-results.show { display: block; }
+    .result-item {
+      padding: 13px 20px;
+      border-bottom: 1px solid #1A2030;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .result-item:last-child { border-bottom: none; }
+    .result-item:hover { background: #161C2A; }
+    .result-name { font-size: 13px; font-weight: 600; color: #E8EAF0; }
+    .result-type { 
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px; color: #3A6070;
+      margin-left: 6px;
+    }
+    .result-info {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px; color: #5A6070; margin-top: 3px;
+    }
+
+    /* ── Section Label ── */
+    .section-label {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      color: #5A6070;
+      letter-spacing: 1.4px;
+      padding: 0 22px;
+      margin-bottom: 10px;
+    }
+
+    /* ── Chips ── */
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      padding: 0 22px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #5A6070;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .chip:hover, .chip.active {
+      background: #E8EAF0;
+      color: #0A0C10;
+      border-color: #E8EAF0;
+    }
+
+    /* ── Quick Actions Grid ── */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 22px;
+    }
+    .action-card {
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px;
+      padding: 18px 16px 16px;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .action-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 50%; height: 2px;
+      background: #E8EAF0;
+      opacity: 0.15;
+    }
+    .action-card:hover { background: #161C2A; }
+    .action-icon-box {
+      width: 40px; height: 40px;
+      background: #1E2330;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      margin-bottom: 26px;
+    }
+    .action-name {
+      font-size: 15px; font-weight: 800; color: #E8EAF0;
+      margin-bottom: 3px;
+    }
+    .action-desc {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px; color: #5A6070;
+    }
+    .action-arrow {
+      position: absolute;
+      bottom: 14px; right: 16px;
+      font-size: 13px; color: #5A6070;
+    }
+
+    /* ── Attraction Cards ── */
+    .attraction-card {
+      margin: 0 22px 10px;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .attraction-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 40%; height: 2px;
+      background: #E8EAF0; opacity: 0.15;
+    }
+    .attraction-card:hover { background: #161C2A; }
+    .attraction-emoji {
+      font-size: 22px;
+      width: 44px; height: 44px;
+      background: #1E2330;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .attraction-info { flex: 1; min-width: 0; }
+    .attraction-name {
+      font-size: 13px; font-weight: 700; color: #E8EAF0;
+      margin-bottom: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .attraction-route {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px; color: #5A6070;
+    }
+    .attraction-time {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px; color: #E8EAF0;
+      font-weight: 700; flex-shrink: 0;
+    }
+
+    /* ── Tip Card ── */
+    .tip-card {
+      margin: 0 22px;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px;
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .tip-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 60%; height: 2px;
+      background: #E8EAF0; opacity: 0.15;
+    }
+    .tip-label {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px; color: #5A6070;
+      letter-spacing: 1.2px; margin-bottom: 6px;
+    }
+    .tip-title { font-size: 15px; font-weight: 700; color: #E8EAF0; margin-bottom: 4px; }
+    .tip-desc { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; }
+    .tip-badge {
+      display: inline-block;
+      background: #0057B8; color: #fff;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 8px; font-weight: 700;
+      padding: 3px 9px; border-radius: 8px; margin-top: 8px;
+    }
+
+    /* ── Route Overlay (bottom sheet) ── */
+    .overlay-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 150;
+    }
+    .overlay-backdrop.show { display: block; }
+
+    .route-overlay {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%) translateY(100%);
+      width: 390px;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px 25px 0 0;
+      padding: 20px 22px 32px;
+      z-index: 200;
+      max-height: 65vh;
+      overflow-y: auto;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+      scrollbar-width: none;
+    }
+    .route-overlay::-webkit-scrollbar { display: none; }
+    .route-overlay.show { transform: translateX(-50%) translateY(0); }
+
+    .overlay-handle {
+      width: 40px; height: 4px;
+      background: #2A3040; border-radius: 2px;
+      margin: 0 auto 18px;
+    }
+    .overlay-close {
+      position: absolute;
+      top: 16px; right: 20px;
+      font-size: 14px; color: #5A6070;
+      background: #1E2330;
+      border: none; cursor: pointer;
+      width: 28px; height: 28px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Roboto Mono', monospace;
+    }
+    .overlay-title {
+      font-size: 20px; font-weight: 800; color: #E8EAF0;
+      margin-bottom: 4px;
+    }
+    .overlay-sub {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px; color: #5A6070;
+      margin-bottom: 20px;
+    }
+    .route-step {
+      display: flex; gap: 12px;
+      margin-bottom: 14px; align-items: flex-start;
+    }
+    .route-step-icon {
+      font-size: 15px;
+      width: 36px; height: 36px;
+      background: #1E2330;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .route-step-text { flex: 1; padding-top: 2px; }
+    .route-step-main { font-size: 13px; font-weight: 600; color: #E8EAF0; margin-bottom: 3px; }
+    .route-step-detail { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; }
+
+    .bottom-space { height: 32px; }
+
+    /* spacing helpers */
+    .mt12 { margin-top: 12px; }
+    .mt18 { margin-top: 18px; }
+    .mt20 { margin-top: 20px; }
+    .mb10 { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="overlay-backdrop" id="backdrop" onclick="closeOverlay()"></div>
+
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <svg width="68" height="14" viewBox="0 0 68 14" fill="none">
+      <rect x="0"  y="7" width="3" height="5"  rx="1" fill="#888FA0"/>
+      <rect x="5"  y="4" width="3" height="8"  rx="1" fill="#888FA0"/>
+      <rect x="10" y="1" width="3" height="11" rx="1" fill="#888FA0"/>
+      <rect x="20" y="1" width="20" height="11" rx="2" stroke="#888FA0" stroke-width="1.5"/>
+      <rect x="41" y="4" width="2"  height="5"  rx="1" fill="#888FA0"/>
+      <rect x="22" y="3" width="13" height="7"  rx="1" fill="#888FA0" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="explorer-badge">HOME · EXPLORER</div>
+    <div class="header-title">Discover Mumbai</div>
+    <div class="header-sub">Search places · Plan your journey</div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-wrap" id="searchWrap">
+    <span class="search-icon">🔍</span>
+    <input
+      type="text"
+      class="search-bar"
+      id="searchInput"
+      placeholder="Where in Mumbai?"
+      autocomplete="off"
+    />
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <!-- Popular Chips -->
+  <div class="mt18">
+    <div class="section-label mb10">POPULAR</div>
+    <div class="chips-scroll">
+      <div class="chip active" onclick="selectChip(this,'Marine Drive')">Marine Drive</div>
+      <div class="chip"        onclick="selectChip(this,'Gateway of India')">Gateway</div>
+      <div class="chip"        onclick="selectChip(this,'Juhu Beach')">Juhu Beach</div>
+      <div class="chip"        onclick="selectChip(this,'Bandra')">Bandra</div>
+      <div class="chip"        onclick="selectChip(this,'Elephanta Caves')">Elephanta</div>
+      <div class="chip"        onclick="selectChip(this,'Colaba Causeway')">Colaba</div>
+      <div class="chip"        onclick="selectChip(this,'Dharavi')">Dharavi</div>
+    </div>
+  </div>
+
+  <!-- Quick Navigation -->
+  <div class="mt20">
+    <div class="section-label mb10">QUICK NAVIGATION</div>
+    <div class="actions-grid">
+
+      <div class="action-card" onclick="showTransport('metro')">
+        <div class="action-icon-box">🚇</div>
+        <div class="action-name">Metro</div>
+        <div class="action-desc">Lines 1 · 2A · 7</div>
+        <span class="action-arrow">→</span>
+      </div>
+
+      <div class="action-card" onclick="showTransport('train')">
+        <div class="action-icon-box">🚂</div>
+        <div class="action-name">Local Train</div>
+        <div class="action-desc">W · C · Harbour</div>
+        <span class="action-arrow">→</span>
+      </div>
+
+      <div class="action-card" onclick="showTransport('route')">
+        <div class="action-icon-box">🧭</div>
+        <div class="action-name">Best Route</div>
+        <div class="action-desc">Multi-mode tips</div>
+        <span class="action-arrow">→</span>
+      </div>
+
+      <div class="action-card" onclick="showTransport('ferry')">
+        <div class="action-icon-box">🚤</div>
+        <div class="action-name">Ferry</div>
+        <div class="action-desc">Gateway · Alibaug</div>
+        <span class="action-arrow">→</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Top Attractions -->
+  <div class="mt20">
+    <div class="section-label mb10">TOP ATTRACTIONS</div>
+
+    <div class="attraction-card" onclick="showDestination('Marine Drive')">
+      <div class="attraction-emoji">🌊</div>
+      <div class="attraction-info">
+        <div class="attraction-name">Marine Drive</div>
+        <div class="attraction-route">🚂 Churchgate + 5 min walk</div>
+      </div>
+      <div class="attraction-time">~25 min</div>
+    </div>
+
+    <div class="attraction-card" onclick="showDestination('Gateway of India')">
+      <div class="attraction-emoji">🏛️</div>
+      <div class="attraction-info">
+        <div class="attraction-name">Gateway of India</div>
+        <div class="attraction-route">🚂 CST + Auto · ₹50</div>
+      </div>
+      <div class="attraction-time">~35 min</div>
+    </div>
+
+    <div class="attraction-card" onclick="showDestination('Juhu Beach')">
+      <div class="attraction-emoji">🏖️</div>
+      <div class="attraction-info">
+        <div class="attraction-name">Juhu Beach</div>
+        <div class="attraction-route">🚇 Versova Metro + 15 min walk</div>
+      </div>
+      <div class="attraction-time">~50 min</div>
+    </div>
+
+    <div class="attraction-card" onclick="showDestination('Siddhivinayak Temple')">
+      <div class="attraction-emoji">🛕</div>
+      <div class="attraction-info">
+        <div class="attraction-name">Siddhivinayak Temple</div>
+        <div class="attraction-route">🚂 Dadar Local + 12 min walk</div>
+      </div>
+      <div class="attraction-time">~30 min</div>
+    </div>
+
+    <div class="attraction-card" onclick="showDestination('Elephanta Caves')">
+      <div class="attraction-emoji">🗿</div>
+      <div class="attraction-info">
+        <div class="attraction-name">Elephanta Caves</div>
+        <div class="attraction-route">🚤 Ferry from Gateway of India</div>
+      </div>
+      <div class="attraction-time">~1.5 hr</div>
+    </div>
+
+    <div class="attraction-card" onclick="showDestination('Haji Ali Dargah')">
+      <div class="attraction-emoji">🕌</div>
+      <div class="attraction-info">
+        <div class="attraction-name">Haji Ali Dargah</div>
+        <div class="attraction-route">🚂 Mahalaxmi + Auto</div>
+      </div>
+      <div class="attraction-time">~40 min</div>
+    </div>
+
+    <div class="attraction-card" onclick="showDestination('Bandra Worli Sea Link')">
+      <div class="attraction-emoji">🌉</div>
+      <div class="attraction-info">
+        <div class="attraction-name">Bandra–Worli Sea Link</div>
+        <div class="attraction-route">🚂 Bandra Local + Cab</div>
+      </div>
+      <div class="attraction-time">~45 min</div>
+    </div>
+
+  </div>
+
+  <!-- Travel Tip Card -->
+  <div class="mt18">
+    <div class="tip-card">
+      <div class="tip-label">TRAVEL TIP</div>
+      <div class="tip-title">Mumbai Day Pass</div>
+      <div class="tip-desc">Unlimited Metro rides all day across all lines</div>
+      <div class="tip-badge">₹200 · SAVE UP TO 60%</div>
+    </div>
+  </div>
+
+  <div class="bottom-space"></div>
+</div>
+
+<!-- Route / Info Overlay -->
+<div class="route-overlay" id="routeOverlay">
+  <div class="overlay-handle"></div>
+  <button class="overlay-close" onclick="closeOverlay()">✕</button>
+  <div class="overlay-title" id="overlayTitle"></div>
+  <div class="overlay-sub"   id="overlaySub"></div>
+  <div id="overlaySteps"></div>
+</div>
+
+<script>
+  /* ── Destination Data ── */
+  const destinations = [
+    // Tourist Spots
+    { name:'Marine Drive', type:'Promenade', time:'~25 min',
+      transport:'🚂 Churchgate + 5 min walk',
+      steps:[
+        {icon:'🚂', main:'Local Train to Churchgate', detail:'Western line terminus · from Dadar or Bandra'},
+        {icon:'🚶', main:'5 min walk to Queens Necklace', detail:'Follow Marine Lines road south'}
+      ]},
+    { name:'Gateway of India', type:'Heritage Monument', time:'~35 min',
+      transport:'🚂 CST + Auto/Cab',
+      steps:[
+        {icon:'🚂', main:'Local Train to CST', detail:'Central or Harbour line · landmark terminus'},
+        {icon:'🚕', main:'Auto/Cab from CST to Gateway', detail:'~10 min ride · ₹50–70 by meter'}
+      ]},
+    { name:'Juhu Beach', type:'Beach', time:'~50 min',
+      transport:'🚇 Versova Metro + walk',
+      steps:[
+        {icon:'🚇', main:'Metro Line 1 → Versova', detail:'Last station on the Aqua line'},
+        {icon:'🚶', main:'15 min walk to Juhu Beach', detail:'Or take an auto for ₹30'}
+      ]},
+    { name:'Elephanta Caves', type:'UNESCO Heritage', time:'~1.5 hr',
+      transport:'🚤 Ferry from Gateway',
+      steps:[
+        {icon:'🚂', main:'Reach Gateway of India first', detail:'CST local + Auto · ~35 min'},
+        {icon:'🚤', main:'Ferry from Gateway Jetty', detail:'60 min boat ride · ₹180–250 return'},
+        {icon:'🚠', main:'Mini train on the island', detail:'10 min to cave entrance · ₹10'}
+      ]},
+    { name:'Siddhivinayak Temple', type:'Temple', time:'~30 min',
+      transport:'🚂 Dadar Local + walk',
+      steps:[
+        {icon:'🚂', main:'Local Train to Dadar', detail:'Western or Central line · major junction'},
+        {icon:'🚶', main:'12 min walk to temple', detail:'Follow Tilak Road from Dadar TT circle'}
+      ]},
+    { name:'Haji Ali Dargah', type:'Religious Site', time:'~40 min',
+      transport:'🚂 Mahalaxmi + Auto',
+      steps:[
+        {icon:'🚂', main:'Western Line to Mahalaxmi', detail:'From Churchgate direction'},
+        {icon:'🚕', main:'Auto to Haji Ali', detail:'~10 min · ₹35–50 · walk the causeway at low tide'}
+      ]},
+    { name:'Bandra Worli Sea Link', type:'Landmark', time:'~45 min',
+      transport:'🚂 Bandra + Cab',
+      steps:[
+        {icon:'🚂', main:'Western Line to Bandra', detail:'Frequent trains from Churchgate/Dadar'},
+        {icon:'🚕', main:'Cab to Sea Link', detail:'Best viewed from the bridge itself at sunset'}
+      ]},
+    { name:'Dharavi', type:'Cultural Tour', time:'~35 min',
+      transport:'🚂 Mahim or Sion',
+      steps:[
+        {icon:'🚂', main:'Local to Mahim (Harbour line)', detail:'Or Sion via Central line'},
+        {icon:'🚶', main:'Short walk into Dharavi', detail:'Book a guided tour in advance for context'}
+      ]},
+    { name:'Colaba Causeway', type:'Shopping Street', time:'~30 min',
+      transport:'🚂 CST + walk',
+      steps:[
+        {icon:'🚂', main:'Local Train to CST', detail:'Central or Harbour line'},
+        {icon:'🚶', main:'15 min walk through heritage streets', detail:'Also called Shahid Bhagat Singh Marg'}
+      ]},
+    { name:'Linking Road', type:'Shopping', time:'~40 min',
+      transport:'🚂 Bandra Local',
+      steps:[
+        {icon:'🚂', main:'Western Line to Bandra', detail:'Very frequent trains from Churchgate/CST'},
+        {icon:'🚶', main:'5 min walk to Linking Road', detail:'Exit from Bandra West side'}
+      ]},
+    { name:'Film City', type:'Studio / Tour', time:'~55 min',
+      transport:'🚇 Goregaon Metro + Auto',
+      steps:[
+        {icon:'🚇', main:'Metro Line 2A → Goregaon', detail:'Or Western Railway to Goregaon'},
+        {icon:'🚕', main:'Auto from Goregaon to Film City', detail:'~15 min · ₹60–80 · book tour in advance'}
+      ]},
+    { name:'Bandra', type:'Neighbourhood', time:'~40 min',
+      transport:'🚂 Western Line',
+      steps:[
+        {icon:'🚂', main:'Western Line to Bandra', detail:'Very frequent from Churchgate / Dadar'},
+        {icon:'🚶', main:'Explore Bandra West', detail:'Carter Road · Hill Road · cafes & churches'}
+      ]},
+    { name:'Andheri', type:'Area / Metro Hub', time:'~55 min',
+      transport:'🚇 Metro or 🚂 Western',
+      steps:[
+        {icon:'🚇', main:'Metro Line 1 → Andheri', detail:'Interchange with Western Railway here'},
+        {icon:'🚂', main:'Or Western Line to Andheri', detail:'From Churchgate direction'}
+      ]},
+    { name:'Dadar', type:'Hub', time:'~30 min',
+      transport:'🚂 W or C Line',
+      steps:[
+        {icon:'🚂', main:'Western or Central line to Dadar', detail:'Major interchange station'}
+      ]},
+    { name:'Lower Parel', type:'Area / Malls', time:'~35 min',
+      transport:'🚂 Western Line',
+      steps:[
+        {icon:'🚂', main:'Western Line to Lower Parel', detail:'From Churchgate direction · Palladium & Phoenix malls nearby'}
+      ]},
+    { name:'Versova', type:'Metro Station', time:'varies',
+      transport:'🚇 Line 1 terminal',
+      steps:[
+        {icon:'🚇', main:'Metro Line 1 → Versova', detail:'Aqua line terminus · near Juhu Beach'}
+      ]},
+    { name:'Ghatkopar', type:'Metro + Railway Hub', time:'varies',
+      transport:'🚇 Line 1 + Central Railway',
+      steps:[
+        {icon:'🚇', main:'Metro Line 1 → Ghatkopar', detail:'Eastern terminus · interchange with Central Railway'}
+      ]},
+    { name:'CSMT / CST', type:'Railway Station', time:'varies',
+      transport:'🚂 Central + Harbour lines',
+      steps:[
+        {icon:'🚂', main:'Central and Harbour line terminus', detail:'Heritage UNESCO building · near Gateway & Colaba'}
+      ]},
+    { name:'Churchgate', type:'Railway Station', time:'varies',
+      transport:'🚂 Western Line terminal',
+      steps:[
+        {icon:'🚂', main:'Western Line terminus', detail:'Near Marine Drive · Nariman Point'}
+      ]},
+    { name:'Thane', type:'City / Area', time:'~70 min',
+      transport:'🚂 Central Line',
+      steps:[
+        {icon:'🚂', main:'Central Line to Thane', detail:'From CST or Dadar · ~60–75 min fast train'},
+        {icon:'🚶', main:'Explore Thane Lake & mall', detail:'Masunda Talao is a short walk from station'}
+      ]},
+    { name:'Borivali', type:'Area / National Park', time:'~80 min',
+      transport:'🚂 Western Fast Train',
+      steps:[
+        {icon:'🚂', main:'Western Line to Borivali', detail:'Take a fast train · ~70–80 min from Churchgate'},
+        {icon:'🚶', main:'Sanjay Gandhi National Park nearby', detail:'Only 2 km from Borivali station'}
+      ]},
+  ];
+
+  /* ── Search ── */
+  const searchInput   = document.getElementById('searchInput');
+  const searchResults = document.getElementById('searchResults');
+
+  searchInput.addEventListener('input', function () {
+    const q = this.value.trim().toLowerCase();
+    if (!q) { searchResults.classList.remove('show'); return; }
+
+    const hits = destinations
+      .filter(d => d.name.toLowerCase().includes(q) || d.type.toLowerCase().includes(q))
+      .slice(0, 7);
+
+    if (!hits.length) { searchResults.classList.remove('show'); return; }
+
+    searchResults.innerHTML = hits.map(d => `
+      <div class="result-item" onclick="showDestination('${d.name.replace(/'/g,"\\'")}')">
+        <div class="result-name">${d.name}<span class="result-type">${d.type}</span></div>
+        <div class="result-info">${d.transport} · ${d.time}</div>
+      </div>`).join('');
+    searchResults.classList.add('show');
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#searchWrap')) searchResults.classList.remove('show');
+  });
+
+  /* ── Show Destination Detail ── */
+  function showDestination(name) {
+    const dest = destinations.find(d => d.name === name);
+    if (!dest) return;
+    searchResults.classList.remove('show');
+    searchInput.value = name;
+
+    document.getElementById('overlayTitle').textContent = dest.name;
+    document.getElementById('overlaySub').textContent   = dest.type + ' · ' + dest.time + ' from city centre';
+    document.getElementById('overlaySteps').innerHTML   = dest.steps.map(stepHTML).join('');
+    openOverlay();
+  }
+
+  function selectChip(el, name) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    showDestination(name);
+  }
+
+  /* ── Quick Transport Panels ── */
+  function showTransport(type) {
+    const data = {
+      metro: {
+        title: 'Mumbai Metro',
+        sub:   'Rapid transit · AC · Fast',
+        steps: [
+          {icon:'🚇', main:'Line 1 — Versova ↔ Ghatkopar',    detail:'11.4 km · 14 stations · ₹10–50 per trip'},
+          {icon:'🚇', main:'Line 2A — Dahisar ↔ DN Nagar',    detail:'18.6 km · 17 stations · Andheri interchange'},
+          {icon:'🚇', main:'Line 7 — Dahisar E ↔ Andheri E',  detail:'16.5 km · 13 stations'},
+          {icon:'💡', main:'Day Pass: ₹200',                   detail:'Unlimited rides on all lines, all day'},
+          {icon:'⏰', main:'Timings: 6 AM – 11 PM',            detail:'Trains every 4–6 minutes during peak hours'},
+        ]
+      },
+      train: {
+        title: 'Local Train',
+        sub:   'Suburban railway — Cheapest & Fastest',
+        steps: [
+          {icon:'🚂', main:'Western Line',   detail:'Churchgate ↔ Virar · ~100+ trains/day'},
+          {icon:'🚂', main:'Central Line',   detail:'CST ↔ Kasara / Khopoli'},
+          {icon:'🚂', main:'Harbour Line',   detail:'CST ↔ Panvel via Kurla & Vashi'},
+          {icon:'💡', main:'Tourist Day Pass: ₹85', detail:'Unlimited 2nd class travel for 1 day'},
+          {icon:'⚠️', main:'Avoid 8–10 AM & 6–8 PM', detail:'Extreme peak-hour crowds on all lines'},
+        ]
+      },
+      route: {
+        title: 'Plan Your Route',
+        sub:   'Smart multi-mode travel guide',
+        steps: [
+          {icon:'🚇', main:'Metro for central city routes',    detail:'AC, fast, no traffic — best for ≤15 km'},
+          {icon:'🚂', main:'Local Train for North–South',      detail:'Cheapest option across the whole city'},
+          {icon:'🚕', main:'Auto for last-mile ≤5 km',         detail:'Insist on meter · ₹21 base + ₹15/km'},
+          {icon:'🚌', main:'BEST Bus for local hops',          detail:'₹5–20 · connects metro + train gaps'},
+          {icon:'🚤', main:'Ferry for coastal destinations',   detail:'Gateway → Elephanta · Gateway → Alibaug'},
+        ]
+      },
+      ferry: {
+        title: 'Water Transport',
+        sub:   'Ferries & boat services',
+        steps: [
+          {icon:'🚤', main:'Gateway → Elephanta Island', detail:'Every 30 min · 60 min ride · ₹180 return'},
+          {icon:'🚤', main:'Gateway → Alibaug',          detail:'55 min catamaran · ₹350 one way · RO-RO available'},
+          {icon:'🚤', main:'Bhaucha Dhakka → Mora',     detail:'Short local water-taxi across the creek'},
+          {icon:'💡', main:'Best time: 7 AM – 11 AM',   detail:'Calmer seas · less crowd · better visibility'},
+        ]
+      }
+    };
+
+    const d = data[type];
+    document.getElementById('overlayTitle').textContent = d.title;
+    document.getElementById('overlaySub').textContent   = d.sub;
+    document.getElementById('overlaySteps').innerHTML   = d.steps.map(stepHTML).join('');
+    openOverlay();
+  }
+
+  /* ── Overlay helpers ── */
+  function stepHTML(s) {
+    return `<div class="route-step">
+      <div class="route-step-icon">${s.icon}</div>
+      <div class="route-step-text">
+        <div class="route-step-main">${s.main}</div>
+        <div class="route-step-detail">${s.detail}</div>
+      </div>
+    </div>`;
+  }
+
+  function openOverlay() {
+    document.getElementById('backdrop').classList.add('show');
+    document.getElementById('routeOverlay').classList.add('show');
+  }
+
+  function closeOverlay() {
+    document.getElementById('backdrop').classList.remove('show');
+    document.getElementById('routeOverlay').classList.remove('show');
+  }
+</script>
+
+</body>
+</html>

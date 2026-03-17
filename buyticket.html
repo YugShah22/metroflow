@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=390, initial-scale=1.0" />
+  <title>Buy Ticket — Mumbai Metro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #060810;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .phone {
+      width: 390px;
+      background: #0A0C10;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ── Status Bar ── */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .status-time {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12px;
+      color: #888FA0;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 22px 16px;
+    }
+    .header-back {
+      width: 36px; height: 36px;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 16px; color: #E8EAF0;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .header-back:hover { background: #1A2030; }
+    .header-title {
+      font-size: 18px; font-weight: 800; color: #E8EAF0;
+    }
+    .header-icon {
+      width: 36px; height: 36px;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px;
+      color: #5A6070;
+      letter-spacing: 1.4px;
+      padding: 0 22px;
+      margin-bottom: 10px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      margin: 0 22px 14px;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 50%; height: 2px;
+      background: #E8EAF0; opacity: 0.15;
+    }
+
+    /* ── Route Selection ── */
+    .route-card { padding: 20px; }
+
+    .station-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .station-label-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 36px; flex-shrink: 0;
+    }
+    .dot-from {
+      width: 10px; height: 10px;
+      background: #FF5C1A;
+      border-radius: 50%;
+      margin-top: 14px;
+      align-self: center;
+    }
+    .dot-line {
+      width: 2px; height: 20px;
+      background: #2A3040;
+      margin: 0 auto;
+    }
+    .dot-to {
+      width: 10px; height: 10px;
+      border: 2px solid #E8EAF0;
+      border-radius: 50%;
+      margin-bottom: 14px;
+      align-self: center;
+    }
+    .station-select-wrap {
+      flex: 1;
+    }
+    .station-lbl {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px;
+      color: #5A6070;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+    .station-select {
+      width: 100%;
+      background: #0A0C10;
+      border: 1px solid #2A3040;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #E8EAF0;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%235A6070' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      transition: border-color 0.2s;
+    }
+    .station-select:focus { border-color: #FF5C1A; }
+    .station-select option { background: #111520; }
+
+    .swap-btn {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px; height: 34px;
+      background: #1E2330;
+      border: 1px solid #2A3040;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .swap-btn:hover { background: #2A3040; }
+
+    /* ── Journey Info Card ── */
+    .journey-card {
+      padding: 20px;
+      display: none;
+      animation: fadeUp 0.3s ease;
+    }
+    .journey-card.show { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .journey-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .line-badge {
+      background: #0057B8;
+      color: #fff;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+    .journey-stops {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px;
+      color: #5A6070;
+    }
+
+    /* Big station display like in the inspiration */
+    .station-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .station-col { flex: 1; }
+    .station-code {
+      font-size: 32px;
+      font-weight: 800;
+      color: #E8EAF0;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    .station-full {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px;
+      color: #5A6070;
+      margin-top: 4px;
+    }
+    .journey-mid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1.2;
+    }
+    .journey-duration {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #E8EAF0;
+    }
+    .journey-line-visual {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+    .j-dot {
+      width: 7px; height: 7px;
+      background: #FF5C1A;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .j-dot-end {
+      background: transparent;
+      border: 2px solid #E8EAF0;
+      flex-shrink: 0;
+    }
+    .j-line {
+      flex: 1;
+      height: 1.5px;
+      background: #2A3040;
+    }
+    .j-time-row {
+      display: flex;
+      justify-content: space-between;
+    }
+    .j-time {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 9px;
+      color: #5A6070;
+    }
+
+    /* ── Passengers ── */
+    .passengers-card { padding: 18px 20px; }
+    .passengers-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .pax-title { font-size: 14px; font-weight: 700; color: #E8EAF0; }
+    .pax-sub   { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; margin-top: 2px; }
+
+    .pax-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #1A2030;
+    }
+    .pax-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .pax-type { font-size: 13px; font-weight: 600; color: #E8EAF0; }
+    .pax-fare { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; margin-top: 2px; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stepper-btn {
+      width: 30px; height: 30px;
+      background: #1E2330;
+      border: 1px solid #2A3040;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      color: #E8EAF0;
+      font-weight: 700;
+      line-height: 1;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .stepper-btn:hover { background: #2A3040; }
+    .stepper-btn:active { background: #FF5C1A; color: #fff; }
+    .stepper-val {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: #E8EAF0;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* ── Fare Summary ── */
+    .fare-card { padding: 18px 20px; display: none; }
+    .fare-card.show { display: block; animation: fadeUp 0.3s ease; }
+
+    .fare-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #1A2030;
+    }
+    .fare-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .fare-row.total .fare-key   { font-size: 14px; font-weight: 700; color: #E8EAF0; }
+    .fare-row.total .fare-val   { font-size: 18px; font-weight: 800; color: #FF5C1A; }
+    .fare-key {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px; color: #5A6070;
+    }
+    .fare-val {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px; font-weight: 700; color: #E8EAF0;
+    }
+
+
+
+    /* ── Pay Button ── */
+    .pay-section {
+      padding: 0 22px;
+      margin-bottom: 32px;
+    }
+    .pay-btn {
+      width: 100%;
+      background: #FF5C1A;
+      border: none;
+      border-radius: 25px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      user-select: none;
+    }
+    .pay-btn:hover  { background: #E84E10; }
+    .pay-btn:active { transform: scale(0.98); }
+    .pay-btn.disabled {
+      background: #1E2330;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .pay-btn-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .pay-btn.disabled .pay-btn-label { color: #5A6070; }
+    .pay-btn-amt {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.8);
+    }
+    .pay-btn.disabled .pay-btn-amt { color: #3A4050; }
+
+    /* ── Success Overlay ── */
+    .success-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+    }
+    .success-backdrop.show { display: flex; align-items: flex-end; justify-content: center; }
+
+    .success-sheet {
+      width: 390px;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px 25px 0 0;
+      padding: 28px 28px 40px;
+      animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1);
+      text-align: center;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    .success-icon {
+      width: 72px; height: 72px;
+      background: #FF5C1A;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px;
+      margin: 0 auto 18px;
+    }
+    .success-title {
+      font-size: 22px; font-weight: 800; color: #E8EAF0; margin-bottom: 6px;
+    }
+    .success-sub {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px; color: #5A6070; margin-bottom: 24px;
+    }
+    .ticket-preview {
+      background: #0A0C10;
+      border: 1px solid #2A3040;
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .ticket-preview .tp-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .ticket-preview .tp-row:last-child { margin-bottom: 0; }
+    .tp-key { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; }
+    .tp-val { font-family: 'Roboto Mono', monospace; font-size: 10px; font-weight: 700; color: #E8EAF0; }
+    .success-close {
+      width: 100%;
+      background: #1E2330;
+      border: 1px solid #2A3040;
+      border-radius: 18px;
+      padding: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #E8EAF0;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .success-close:hover { background: #2A3040; }
+
+    .mt14 { margin-top: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <svg width="68" height="14" viewBox="0 0 68 14" fill="none">
+      <rect x="0"  y="7" width="3" height="5"  rx="1" fill="#888FA0"/>
+      <rect x="5"  y="4" width="3" height="8"  rx="1" fill="#888FA0"/>
+      <rect x="10" y="1" width="3" height="11" rx="1" fill="#888FA0"/>
+      <rect x="20" y="1" width="20" height="11" rx="2" stroke="#888FA0" stroke-width="1.5"/>
+      <rect x="41" y="4" width="2"  height="5"  rx="1" fill="#888FA0"/>
+      <rect x="22" y="3" width="13" height="7"  rx="1" fill="#888FA0" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-back">←</div>
+    <div class="header-title">Buy Ticket</div>
+    <div class="header-icon">🎫</div>
+  </div>
+
+  <!-- ① Route Selection -->
+  <div class="section-label">SELECT ROUTE</div>
+  <div class="card">
+    <div class="route-card">
+
+      <!-- From -->
+      <div class="station-select-wrap" style="margin-bottom:10px;">
+        <div class="station-lbl">FROM</div>
+        <select class="station-select" id="fromStation" onchange="updateRoute()">
+          <option value="">— Select departure station —</option>
+          <option value="0">Versova</option>
+          <option value="1">D.N. Nagar</option>
+          <option value="2">Azad Nagar</option>
+          <option value="3">Andheri</option>
+          <option value="4">W.E. Highway</option>
+          <option value="5">Chakala (J.B. Nagar)</option>
+          <option value="6">Airport Road</option>
+          <option value="7">Marol Naka</option>
+          <option value="8">Saki Naka</option>
+          <option value="9">Asalpha</option>
+          <option value="10">Jagruti Nagar</option>
+          <option value="11">Johri Gaon</option>
+          <option value="12">Ghatkopar</option>
+          <option disabled>── Line 2A ──</option>
+          <option value="13">Dahisar</option>
+          <option value="14">Anand Nagar</option>
+          <option value="15">Mandali</option>
+          <option value="16">Kandivali</option>
+          <option value="17">Malad</option>
+          <option value="18">D.N. Nagar (2A)</option>
+        </select>
+      </div>
+
+      <!-- Visual connector + Swap -->
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:0 4px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;width:10px;">
+          <div style="width:2px;height:24px;background:#2A3040;border-radius:1px;"></div>
+        </div>
+        <div style="flex:1;height:1px;background:#1A2030;"></div>
+        <div class="swap-btn" onclick="swapStations()" title="Swap stations">⇅</div>
+      </div>
+
+      <!-- To -->
+      <div class="station-select-wrap">
+        <div class="station-lbl">TO</div>
+        <select class="station-select" id="toStation" onchange="updateRoute()">
+          <option value="">— Select destination station —</option>
+          <option value="0">Versova</option>
+          <option value="1">D.N. Nagar</option>
+          <option value="2">Azad Nagar</option>
+          <option value="3">Andheri</option>
+          <option value="4">W.E. Highway</option>
+          <option value="5">Chakala (J.B. Nagar)</option>
+          <option value="6">Airport Road</option>
+          <option value="7">Marol Naka</option>
+          <option value="8">Saki Naka</option>
+          <option value="9">Asalpha</option>
+          <option value="10">Jagruti Nagar</option>
+          <option value="11">Johri Gaon</option>
+          <option value="12">Ghatkopar</option>
+          <option disabled>── Line 2A ──</option>
+          <option value="13">Dahisar</option>
+          <option value="14">Anand Nagar</option>
+          <option value="15">Mandali</option>
+          <option value="16">Kandivali</option>
+          <option value="17">Malad</option>
+          <option value="18">D.N. Nagar (2A)</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ② Journey Info (shown after route selected) -->
+  <div class="section-label mt14" id="journeyLabel" style="display:none;">JOURNEY DETAILS</div>
+  <div class="card">
+    <div class="journey-card" id="journeyCard">
+      <div class="journey-header">
+        <span class="line-badge">LINE 1 · AQUA</span>
+        <span class="journey-stops" id="jStops">— stops</span>
+      </div>
+
+      <!-- Big station display -->
+      <div class="station-display">
+        <div class="station-col">
+          <div class="station-code" id="jFromCode">—</div>
+          <div class="station-full" id="jFromFull"></div>
+        </div>
+        <div class="journey-mid">
+          <div class="journey-duration" id="jDuration">—</div>
+          <div class="journey-line-visual">
+            <div class="j-dot"></div>
+            <div class="j-line"></div>
+            <div class="j-dot j-dot-end"></div>
+          </div>
+          <div class="j-time-row" style="width:100%;">
+            <div class="j-time" id="jDep">—</div>
+            <div class="j-time" id="jArr">—</div>
+          </div>
+        </div>
+        <div class="station-col" style="text-align:right;">
+          <div class="station-code" id="jToCode">—</div>
+          <div class="station-full" id="jToFull" style="text-align:right;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ③ Passengers -->
+  <div class="section-label" id="paxLabel" style="display:none;">PASSENGERS</div>
+  <div class="card" id="paxCard" style="display:none;">
+    <div class="passengers-card">
+      <div class="passengers-header">
+        <div>
+          <div class="pax-title">Travellers</div>
+          <div class="pax-sub" id="paxSub">Select route first</div>
+        </div>
+      </div>
+
+      <!-- Adults -->
+      <div class="pax-row">
+        <div>
+          <div class="pax-type">Adult</div>
+          <div class="pax-fare" id="adultFareLabel">₹— per person</div>
+        </div>
+        <div class="stepper">
+          <div class="stepper-btn" onclick="stepPax('adult',-1)">−</div>
+          <div class="stepper-val" id="adultVal">1</div>
+          <div class="stepper-btn" onclick="stepPax('adult',+1)">+</div>
+        </div>
+      </div>
+
+      <!-- Children (half fare) -->
+      <div class="pax-row">
+        <div>
+          <div class="pax-type">Child <span style="font-size:10px;color:#5A6070;">(5–12 yrs)</span></div>
+          <div class="pax-fare" id="childFareLabel">₹— per child (50%)</div>
+        </div>
+        <div class="stepper">
+          <div class="stepper-btn" onclick="stepPax('child',-1)">−</div>
+          <div class="stepper-val" id="childVal">0</div>
+          <div class="stepper-btn" onclick="stepPax('child',+1)">+</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ④ Fare Summary -->
+  <div class="section-label" id="fareLabel" style="display:none;">FARE SUMMARY</div>
+  <div class="card" id="fareCard" style="display:none;">
+    <div class="fare-card show" id="fareSummary">
+      <div class="fare-row">
+        <div class="fare-key">BASE FARE / ADULT</div>
+        <div class="fare-val" id="fBaseAdult">₹—</div>
+      </div>
+      <div class="fare-row">
+        <div class="fare-key">BASE FARE / CHILD</div>
+        <div class="fare-val" id="fBaseChild">₹—</div>
+      </div>
+      <div class="fare-row">
+        <div class="fare-key">ADULTS × <span id="fAdultCount">1</span></div>
+        <div class="fare-val" id="fAdultTotal">₹—</div>
+      </div>
+      <div class="fare-row">
+        <div class="fare-key">CHILDREN × <span id="fChildCount">0</span></div>
+        <div class="fare-val" id="fChildTotal">₹—</div>
+      </div>
+      <div class="fare-row">
+        <div class="fare-key">CONVENIENCE FEE</div>
+        <div class="fare-val">₹5</div>
+      </div>
+      <div class="fare-row total">
+        <div class="fare-key">TOTAL PAYABLE</div>
+        <div class="fare-val" id="fTotal">₹—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ Proceed Button -->
+  <div class="pay-section" id="paySection" style="display:none;">
+    <button class="pay-btn disabled" id="payBtn" onclick="handlePay()">
+      <span class="pay-btn-label">Proceed to Payment</span>
+      <span class="pay-btn-amt" id="payBtnAmt">₹—</span>
+    </button>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- Success Sheet -->
+<div class="success-backdrop" id="successBackdrop">
+  <div class="success-sheet">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Ticket Booked!</div>
+    <div class="success-sub" id="successSub">Your Mumbai Metro ticket is confirmed.</div>
+    <div class="ticket-preview">
+      <div class="tp-row"><div class="tp-key">ROUTE</div><div class="tp-val" id="tpRoute">—</div></div>
+      <div class="tp-row"><div class="tp-key">PASSENGERS</div><div class="tp-val" id="tpPax">—</div></div>
+      <div class="tp-row"><div class="tp-key">JOURNEY TIME</div><div class="tp-val" id="tpTime">—</div></div>
+      <div class="tp-row"><div class="tp-key">DEPARTURE</div><div class="tp-val" id="tpDep">—</div></div>
+      <div class="tp-row"><div class="tp-key">AMOUNT PAID</div><div class="tp-val" id="tpAmt" style="color:#FF5C1A;">—</div></div>
+    </div>
+    <button class="success-close" onclick="closeSuccess()">Done</button>
+  </div>
+</div>
+
+<script>
+  /* ── Station data ── */
+  const stations = [
+    { name: 'Versova',            code: 'VRS' },
+    { name: 'D.N. Nagar',         code: 'DNN' },
+    { name: 'Azad Nagar',         code: 'AZN' },
+    { name: 'Andheri',            code: 'AND' },
+    { name: 'W.E. Highway',       code: 'WEH' },
+    { name: 'Chakala',            code: 'CHK' },
+    { name: 'Airport Road',       code: 'APR' },
+    { name: 'Marol Naka',         code: 'MRL' },
+    { name: 'Saki Naka',          code: 'SKN' },
+    { name: 'Asalpha',            code: 'ALP' },
+    { name: 'Jagruti Nagar',      code: 'JGN' },
+    { name: 'Johri Gaon',         code: 'JHG' },
+    { name: 'Ghatkopar',          code: 'GTK' },
+    // Line 2A
+    { name: 'Dahisar',            code: 'DAH', line: '2A' },
+    { name: 'Anand Nagar',        code: 'AND', line: '2A' },
+    { name: 'Mandali',            code: 'MDL', line: '2A' },
+    { name: 'Kandivali',          code: 'KDV', line: '2A' },
+    { name: 'Malad',              code: 'MLD', line: '2A' },
+    { name: 'D.N. Nagar (2A)',    code: 'DNN', line: '2A' },
+  ];
+
+  /* Fare table: index = number of stations apart */
+  const fareTable = [0, 10, 10, 10, 20, 20, 20, 30, 30, 30, 40, 40, 40, 50];
+
+  /* State */
+  let state = {
+    from: null, to: null,
+    adults: 1,  children: 0,
+    activeTab: 'upi',
+    baseFare: 0
+  };
+
+  /* ── Route update ── */
+  function updateRoute() {
+    const f = document.getElementById('fromStation').value;
+    const t = document.getElementById('toStation').value;
+
+    if (f === '' || t === '' || f === t) {
+      hideDetails();
+      return;
+    }
+
+    state.from = parseInt(f);
+    state.to   = parseInt(t);
+
+    const stopsCount = Math.abs(state.to - state.from);
+    state.baseFare   = fareTable[stopsCount] || 50;
+
+    // Journey time: ~4.5 min per station
+    const totalMin = Math.round(stopsCount * 4.5);
+    const hrs  = Math.floor(totalMin / 60);
+    const mins = totalMin % 60;
+    const durStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins} min`;
+
+    // Next departure: 9:47 AM (static demo)
+    const dep = addMinutes('09:41', 6);
+    const arr = addMinutes(dep, totalMin);
+
+    // Update journey card
+    document.getElementById('jFromCode').textContent = stations[state.from].code;
+    document.getElementById('jFromFull').textContent = stations[state.from].name;
+    document.getElementById('jToCode').textContent   = stations[state.to].code;
+    document.getElementById('jToFull').textContent   = stations[state.to].name;
+    document.getElementById('jStops').textContent    = stopsCount + (stopsCount === 1 ? ' stop' : ' stops');
+    document.getElementById('jDuration').textContent = durStr;
+    document.getElementById('jDep').textContent      = dep;
+    document.getElementById('jArr').textContent      = arr;
+
+    // Update line badge based on station
+    const isLine2A = stations[state.from].line === '2A' || stations[state.to].line === '2A';
+    document.querySelector('.line-badge').textContent = isLine2A ? 'LINE 2A · RED' : 'LINE 1 · AQUA';
+
+    showDetails();
+    updateFare();
+  }
+
+  function hideDetails() {
+    ['journeyLabel','journeyCard','paxLabel','paxCard',
+     'fareLabel','fareCard','paySection']
+      .forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.style.display = 'none'; el.classList && el.classList.remove('show'); }
+      });
+  }
+
+  function showDetails() {
+    document.getElementById('journeyLabel').style.display = 'block';
+    document.getElementById('journeyCard').classList.add('show');
+    document.getElementById('paxLabel').style.display   = 'block';
+    document.getElementById('paxCard').style.display    = 'block';
+    document.getElementById('fareLabel').style.display  = 'block';
+    document.getElementById('fareCard').style.display   = 'block';
+    document.getElementById('paySection').style.display = 'block';
+  }
+
+  /* ── Passenger stepper ── */
+  function stepPax(type, delta) {
+    if (type === 'adult') {
+      state.adults = Math.max(1, Math.min(9, state.adults + delta));
+      document.getElementById('adultVal').textContent = state.adults;
+    } else {
+      state.children = Math.max(0, Math.min(9, state.children + delta));
+      document.getElementById('childVal').textContent = state.children;
+    }
+    updateFare();
+  }
+
+  /* ── Fare calculation ── */
+  function updateFare() {
+    const bf      = state.baseFare;
+    const cf      = Math.ceil(bf / 2);
+    const aTotal  = bf * state.adults;
+    const cTotal  = cf * state.children;
+    const total   = aTotal + cTotal + 5;
+
+    document.getElementById('adultFareLabel').textContent = `₹${bf} per person`;
+    document.getElementById('childFareLabel').textContent = `₹${cf} per child (50%)`;
+    document.getElementById('paxSub').textContent = `${state.adults} adult${state.adults>1?'s':''}${state.children>0?' · '+state.children+' child':''}`;
+
+    document.getElementById('fBaseAdult').textContent = `₹${bf}`;
+    document.getElementById('fBaseChild').textContent = `₹${cf}`;
+    document.getElementById('fAdultCount').textContent = state.adults;
+    document.getElementById('fChildCount').textContent = state.children;
+    document.getElementById('fAdultTotal').textContent = `₹${aTotal}`;
+    document.getElementById('fChildTotal').textContent = state.children > 0 ? `₹${cTotal}` : '₹0';
+    document.getElementById('fTotal').textContent = `₹${total}`;
+    document.getElementById('payBtnAmt').textContent = `₹${total}`;
+
+    const payBtn = document.getElementById('payBtn');
+    payBtn.classList.remove('disabled');
+
+    return total;
+  }
+
+  /* ── Auto-load demo: Dahisar → Malad ── */
+  window.onload = function () {
+    document.getElementById('fromStation').value = '13'; // Dahisar
+    document.getElementById('toStation').value   = '17'; // Malad
+    updateRoute();
+  };
+
+  /* ── Swap stations ── */
+  function swapStations() {
+    const f = document.getElementById('fromStation');
+    const t = document.getElementById('toStation');
+    [f.value, t.value] = [t.value, f.value];
+    updateRoute();
+  }
+
+
+  /* ── Pay handler ── */
+  function handlePay() {
+    if (document.getElementById('payBtn').classList.contains('disabled')) return;
+    if (state.from === null || state.to === null) return;
+
+    const total = updateFare();
+
+    // Populate success sheet
+    document.getElementById('tpRoute').textContent = stations[state.from].name + ' → ' + stations[state.to].name;
+    const paxStr = state.adults + ' adult' + (state.adults > 1 ? 's' : '')
+      + (state.children > 0 ? ` + ${state.children} child${state.children>1?'ren':''}` : '');
+    document.getElementById('tpPax').textContent = paxStr;
+    document.getElementById('tpTime').textContent = document.getElementById('jDuration').textContent;
+    document.getElementById('tpDep').textContent  = document.getElementById('jDep').textContent;
+    document.getElementById('tpAmt').textContent  = `₹${total}`;
+    document.getElementById('successSub').textContent =
+      'Ref #MML' + Math.floor(100000 + Math.random() * 900000);
+
+    document.getElementById('successBackdrop').classList.add('show');
+  }
+
+  function closeSuccess() {
+    document.getElementById('successBackdrop').classList.remove('show');
+  }
+
+  /* ── Time helpers ── */
+  function addMinutes(timeStr, mins) {
+    const [hStr, rest] = timeStr.split(':');
+    const mStr = rest.replace(/[^0-9]/g,'');
+    let h = parseInt(hStr), m = parseInt(mStr) + mins;
+    h += Math.floor(m / 60); m %= 60;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+  }
+
+  /* ── Demo preload: Dahisar → Malad ── */
+  window.onload = function () {
+    document.getElementById('fromStation').value = '13'; // Dahisar
+    document.getElementById('toStation').value   = '17'; // Malad
+    updateRoute(); // triggers journey details + fare
+  };
+</script>
+
+</body>
+</html>

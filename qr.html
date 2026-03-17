@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=390, initial-scale=1.0" />
+  <title>Your Ticket — Mumbai Metro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #04060C;
+      display: flex; justify-content: center;
+      min-height: 100vh; font-family: 'Inter', sans-serif;
+    }
+    .phone {
+      width: 390px; background: #04060C;
+      min-height: 100vh; display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px; display: flex;
+      align-items: center; justify-content: space-between;
+      padding: 0 24px; flex-shrink: 0;
+    }
+    .status-time { font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666C7A; }
+
+    /* Header */
+    .qr-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 22px 16px; flex-shrink: 0;
+    }
+    .hdr-btn {
+      width: 36px; height: 36px; background: #0E1020;
+      border: 1px solid #1E2438; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 15px; color: #E8EAF0;
+      transition: background 0.15s;
+    }
+    .hdr-btn:hover { background: #1A2030; }
+
+    /* Offline badge */
+    .offline-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: #0A1A0A; border: 1px solid #1A3020;
+      border-radius: 20px; padding: 6px 12px;
+    }
+    .offline-dot { width: 7px; height: 7px; background: #22C55E; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .offline-txt { font-family: 'Roboto Mono', monospace; font-size: 9px; font-weight: 700; color: #22C55E; }
+
+    /* Ticket Container */
+    .ticket-wrap {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; padding: 0 22px 24px;
+    }
+
+    /* Ticket card */
+    .ticket-card {
+      width: 100%; background: #0D1020;
+      border: 1px solid #1E2438; border-radius: 28px;
+      overflow: hidden; margin-bottom: 14px;
+    }
+
+    /* Orange top strip */
+    .ticket-top {
+      background: #FF5C1A; padding: 16px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .tt-badge {
+      background: rgba(0,0,0,0.25); color: #fff;
+      font-family: 'Roboto Mono', monospace; font-size: 8px; font-weight: 700;
+      padding: 4px 10px; border-radius: 8px; letter-spacing: 0.5px;
+    }
+    .tt-valid {
+      font-family: 'Roboto Mono', monospace; font-size: 9px;
+      color: rgba(255,255,255,0.8); text-align: right;
+    }
+    .tt-valid strong { display: block; font-size: 11px; color: #fff; }
+
+    /* Route display */
+    .ticket-route {
+      padding: 18px 22px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px dashed #1E2438;
+    }
+    .tr-col-left, .tr-col-right { }
+    .tr-code { font-size: 30px; font-weight: 800; color: #E8EAF0; letter-spacing: -1px; line-height: 1; }
+    .tr-name { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; margin-top: 4px; }
+    .tr-mid { text-align: center; }
+    .tr-dur { font-family: 'Roboto Mono', monospace; font-size: 10px; font-weight: 700; color: #E8EAF0; margin-bottom: 6px; }
+    .tr-arrow { display: flex; align-items: center; gap: 4px; }
+    .tr-dot { width: 7px; height: 7px; background: #FF5C1A; border-radius: 50%; }
+    .tr-dot-end { background: transparent; border: 2px solid #E8EAF0; }
+    .tr-line { width: 40px; height: 1.5px; background: #2A3040; }
+    .tr-stops { font-family: 'Roboto Mono', monospace; font-size: 8px; color: #5A6070; margin-top: 5px; }
+    .tr-name-right { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; margin-top: 4px; text-align: right; }
+
+    /* Meta row */
+    .ticket-meta {
+      display: flex; justify-content: space-between;
+      padding: 12px 22px; border-bottom: 1px dashed #1E2438;
+    }
+    .tm-item .tm-lbl { font-family: 'Roboto Mono', monospace; font-size: 8px; color: #5A6070; margin-bottom: 3px; letter-spacing: 0.5px; }
+    .tm-item .tm-val { font-family: 'Roboto Mono', monospace; font-size: 10px; font-weight: 700; color: #E8EAF0; }
+
+    /* QR code area */
+    .qr-area {
+      padding: 20px 22px 16px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .qr-wrapper {
+      background: #fff; border-radius: 18px;
+      padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 0 40px rgba(255,92,26,0.12);
+    }
+    canvas { display: block; border-radius: 6px; }
+
+    .qr-scan-hint {
+      font-family: 'Roboto Mono', monospace; font-size: 9px;
+      color: #5A6070; text-align: center; letter-spacing: 0.5px;
+    }
+
+    /* Notch / tear line */
+    .tear-line {
+      display: flex; align-items: center; gap: 0;
+      margin: 0; position: relative;
+    }
+    .tear-circle-l {
+      width: 22px; height: 22px; background: #04060C;
+      border-radius: 50%; margin-left: -11px; flex-shrink: 0;
+    }
+    .tear-circle-r {
+      width: 22px; height: 22px; background: #04060C;
+      border-radius: 50%; margin-right: -11px; flex-shrink: 0;
+    }
+    .tear-dash { flex: 1; border-top: 1px dashed #1E2438; }
+
+    /* Ref strip */
+    .ref-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 22px 18px;
+    }
+    .ref-lbl { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; }
+    .ref-val { font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 700; color: #E8EAF0; }
+    .fare-chip {
+      background: #FF5C1A; color: #fff;
+      font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 700;
+      padding: 4px 12px; border-radius: 10px;
+    }
+
+    /* Actions row */
+    .actions-row {
+      display: flex; gap: 10px; width: 100%;
+    }
+    .action-btn {
+      flex: 1; height: 50px; border: 1px solid #1E2438;
+      background: #0D1020; border-radius: 18px;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer; transition: all 0.15s; font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 700; color: #E8EAF0; user-select: none;
+    }
+    .action-btn:hover { background: #141828; border-color: #3A4058; }
+    .action-btn.primary { background: #FF5C1A; border-color: #FF5C1A; }
+    .action-btn.primary:hover { background: #E84E10; }
+
+    /* Timer bar */
+    .validity-bar {
+      width: 100%; height: 4px; background: #1E2438;
+      border-radius: 2px; margin-bottom: 12px; overflow: hidden;
+    }
+    .validity-fill {
+      height: 100%; background: #FF5C1A;
+      border-radius: 2px; width: 75%;
+      animation: tickDown 600s linear forwards;
+    }
+    @keyframes tickDown { to { width: 0%; } }
+  </style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time">9:43</span>
+    <svg width="68" height="14" viewBox="0 0 68 14" fill="none">
+      <rect x="0" y="7" width="3" height="5" rx="1" fill="#666C7A"/>
+      <rect x="5" y="4" width="3" height="8" rx="1" fill="#666C7A"/>
+      <rect x="10" y="1" width="3" height="11" rx="1" fill="#666C7A"/>
+      <rect x="20" y="1" width="20" height="11" rx="2" stroke="#666C7A" stroke-width="1.5"/>
+      <rect x="41" y="4" width="2" height="5" rx="1" fill="#666C7A"/>
+      <rect x="22" y="3" width="13" height="7" rx="1" fill="#666C7A" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <div class="qr-header">
+    <div class="hdr-btn">←</div>
+    <div class="offline-badge">
+      <div class="offline-dot"></div>
+      <span class="offline-txt">OFFLINE READY</span>
+    </div>
+    <div class="hdr-btn" onclick="downloadTicket()" title="Download">⬇</div>
+  </div>
+
+  <div class="ticket-wrap">
+
+    <!-- Ticket Card -->
+    <div class="ticket-card">
+
+      <!-- Orange Header -->
+      <div class="ticket-top">
+        <span class="tt-badge">LINE 2A · RED</span>
+        <div class="tt-valid">
+          VALID UNTIL
+          <strong id="validUntil">10:43 AM</strong>
+        </div>
+      </div>
+
+      <!-- Validity bar -->
+      <div class="validity-bar">
+        <div class="validity-fill"></div>
+      </div>
+
+      <!-- Route -->
+      <div class="ticket-route">
+        <div class="tr-col-left">
+          <div class="tr-code">DAH</div>
+          <div class="tr-name">Dahisar</div>
+        </div>
+        <div class="tr-mid">
+          <div class="tr-dur">~18 min</div>
+          <div class="tr-arrow">
+            <div class="tr-dot"></div>
+            <div class="tr-line"></div>
+            <div class="tr-dot tr-dot-end"></div>
+          </div>
+          <div class="tr-stops">4 stops</div>
+        </div>
+        <div class="tr-col-right">
+          <div class="tr-code" style="text-align:right;">MLD</div>
+          <div class="tr-name-right">Malad</div>
+        </div>
+      </div>
+
+      <!-- Meta -->
+      <div class="ticket-meta">
+        <div class="tm-item">
+          <div class="tm-lbl">DEPARTURE</div>
+          <div class="tm-val">9:47 AM</div>
+        </div>
+        <div class="tm-item">
+          <div class="tm-lbl">PASSENGER</div>
+          <div class="tm-val">1 Adult</div>
+        </div>
+        <div class="tm-item">
+          <div class="tm-lbl">CLASS</div>
+          <div class="tm-val">Economy</div>
+        </div>
+        <div class="tm-item" style="text-align:right;">
+          <div class="tm-lbl">PLATFORM</div>
+          <div class="tm-val">PF 2</div>
+        </div>
+      </div>
+
+      <!-- Tear line -->
+      <div class="tear-line">
+        <div class="tear-circle-l"></div>
+        <div class="tear-dash"></div>
+        <div class="tear-circle-r"></div>
+      </div>
+
+      <!-- QR Code -->
+      <div class="qr-area">
+        <div class="qr-wrapper">
+          <canvas id="qrCanvas" width="200" height="200"></canvas>
+        </div>
+        <div class="qr-scan-hint">SCAN AT ENTRY GATE · SINGLE USE</div>
+      </div>
+
+      <!-- Ref strip -->
+      <div class="ref-strip">
+        <div>
+          <div class="ref-lbl">BOOKING REF</div>
+          <div class="ref-val">#MML847291</div>
+        </div>
+        <div class="fare-chip">₹25</div>
+      </div>
+
+    </div><!-- /ticket-card -->
+
+    <!-- Action buttons -->
+    <div class="actions-row">
+      <div class="action-btn" onclick="downloadTicket()">⬇ &nbsp;Save</div>
+      <div class="action-btn" onclick="shareTicket()">↑ &nbsp;Share</div>
+      <div class="action-btn primary" onclick="window.location.href='vault.html'">🎫 &nbsp;My Tickets</div>
+    </div>
+
+  </div><!-- /ticket-wrap -->
+</div>
+
+<script>
+  /* ── Draw realistic-looking QR code on canvas ── */
+  (function drawQR() {
+    const canvas = document.getElementById('qrCanvas');
+    const ctx    = canvas.getContext('2d');
+    const S      = 200;  // canvas px
+    const N      = 29;   // module grid size
+    const M      = S / N;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, S, S);
+
+    // Seeded pseudo-random for deterministic pattern
+    let seed = 847291;
+    function rand() {
+      seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+      return (seed >>> 0) / 4294967296;
+    }
+
+    function fillModule(r, c) {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(c * M + 0.5, r * M + 0.5, M - 0.5, M - 0.5);
+    }
+
+    // Draw random data modules (avoid finder pattern zones)
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        // Skip finder pattern areas
+        const inTL = r < 9 && c < 9;
+        const inTR = r < 9 && c >= N - 8;
+        const inBL = r >= N - 8 && c < 9;
+        if (inTL || inTR || inBL) continue;
+        // Timing pattern rows/cols
+        if (r === 6 || c === 6) {
+          if ((r + c) % 2 === 0) fillModule(r, c);
+          continue;
+        }
+        if (rand() > 0.5) fillModule(r, c);
+      }
+    }
+
+    // Draw finder pattern
+    function drawFinder(row, col) {
+      // Outer 7x7 dark
+      ctx.fillStyle = '#000'; ctx.fillRect(col*M, row*M, 7*M, 7*M);
+      // Inner 5x5 white
+      ctx.fillStyle = '#fff'; ctx.fillRect((col+1)*M, (row+1)*M, 5*M, 5*M);
+      // Centre 3x3 dark
+      ctx.fillStyle = '#000'; ctx.fillRect((col+2)*M, (row+2)*M, 3*M, 3*M);
+    }
+
+    drawFinder(0, 0);       // top-left
+    drawFinder(0, N - 7);   // top-right
+    drawFinder(N - 7, 0);   // bottom-left
+
+    // Separator lines (white)
+    ctx.fillStyle = '#fff';
+    // TL separators
+    ctx.fillRect(7*M, 0, M, 8*M);
+    ctx.fillRect(0, 7*M, 8*M, M);
+    // TR separators
+    ctx.fillRect((N-8)*M, 0, M, 8*M);
+    ctx.fillRect((N-8)*M, 7*M, 8*M, M);
+    // BL separators
+    ctx.fillRect(7*M, (N-8)*M, M, 8*M);
+    ctx.fillRect(0, (N-8)*M, 8*M, M);
+
+    // Alignment pattern (centre-ish)
+    function drawAlignment(r, c) {
+      ctx.fillStyle = '#000'; ctx.fillRect(c*M, r*M, 5*M, 5*M);
+      ctx.fillStyle = '#fff'; ctx.fillRect((c+1)*M, (r+1)*M, 3*M, 3*M);
+      ctx.fillStyle = '#000'; ctx.fillRect((c+2)*M, (r+2)*M, M, M);
+    }
+    drawAlignment(16, 16);
+
+    // Format info strips (dark modules alongside finders)
+    ctx.fillStyle = '#000';
+    for (let i = 0; i < 6; i++) {
+      if (i % 2 === 0) { fillModule(8, i); fillModule(i, 8); }
+    }
+
+    // Dark module (fixed)
+    fillModule(8, 13);
+  })();
+
+  /* ── Valid until: now + 60 min ── */
+  (function setValidity() {
+    const now = new Date(2026, 2, 17, 9, 43);
+    now.setMinutes(now.getMinutes() + 60);
+    const h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    document.getElementById('validUntil').textContent =
+      `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+  })();
+
+  function downloadTicket() {
+    const canvas = document.getElementById('qrCanvas');
+    const link   = document.createElement('a');
+    link.download = 'MML847291_ticket.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  function shareTicket() {
+    if (navigator.share) {
+      navigator.share({ title: 'Mumbai Metro Ticket', text: 'Dahisar → Malad · ₹25 · Ref #MML847291' });
+    } else {
+      alert('Your ticket ref: #MML847291\nDahisar → Malad · ₹25\nValid until 10:43 AM');
+    }
+  }
+</script>
+</body>
+</html>

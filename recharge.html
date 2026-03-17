@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=390, initial-scale=1.0" />
+  <title>Recharge — Mumbai Metro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #060810;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+    }
+    .phone {
+      width: 390px;
+      background: #0A0C10;
+      min-height: 100vh;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+    }
+    .status-time { font-family: 'Roboto Mono', monospace; font-size: 12px; color: #888FA0; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 22px 20px;
+    }
+    .header-back {
+      width: 36px; height: 36px;
+      background: #111520; border: 1px solid #2A3040; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px; color: #E8EAF0;
+      transition: background 0.15s; user-select: none;
+    }
+    .header-back:hover { background: #1A2030; }
+    .header-title { font-size: 18px; font-weight: 800; color: #E8EAF0; }
+    .header-icon {
+      width: 36px; height: 36px;
+      background: #111520; border: 1px solid #2A3040; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+
+    /* Section Label */
+    .section-label {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 10px; color: #5A6070;
+      letter-spacing: 1.4px;
+      padding: 0 22px; margin-bottom: 10px;
+    }
+
+    /* Card */
+    .card {
+      margin: 0 22px 16px;
+      background: #111520;
+      border: 1px solid #2A3040;
+      border-radius: 25px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 50%; height: 2px;
+      background: #E8EAF0; opacity: 0.15;
+    }
+
+    /* Balance Display */
+    .balance-card { padding: 20px; }
+    .bal-label { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; letter-spacing: 1px; margin-bottom: 6px; }
+    .bal-amount {
+      font-size: 38px; font-weight: 800; color: #E8EAF0;
+      letter-spacing: -1px; line-height: 1;
+    }
+    .bal-amount span { font-size: 20px; color: #5A6070; font-weight: 600; }
+    .bal-sub { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; margin-top: 6px; }
+
+    /* Card ID row */
+    .card-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid #1A2030;
+    }
+    .card-icon {
+      width: 34px; height: 34px; background: #1E2330; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .card-id { font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 700; color: #E8EAF0; }
+    .card-type { font-family: 'Roboto Mono', monospace; font-size: 9px; color: #5A6070; margin-top: 2px; }
+
+    /* Amount Input */
+    .amount-card { padding: 20px; }
+    .amount-wrap {
+      display: flex; align-items: center;
+      background: #0A0C10;
+      border: 1px solid #2A3040;
+      border-radius: 18px;
+      padding: 14px 18px;
+      transition: border-color 0.2s;
+    }
+    .amount-wrap:focus-within { border-color: #FF5C1A; }
+    .currency-sym { font-size: 22px; font-weight: 800; color: #5A6070; margin-right: 8px; }
+    .amount-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: #E8EAF0;
+      letter-spacing: -1px;
+      width: 100%;
+    }
+    .amount-input::placeholder { color: #2A3040; }
+    .amount-clear {
+      font-size: 18px; color: #5A6070; cursor: pointer;
+      padding: 4px; user-select: none;
+      display: none;
+    }
+    .amount-clear.show { display: block; }
+
+    /* Quick chips */
+    .chips-row {
+      display: flex; gap: 10px;
+      margin-top: 14px;
+    }
+    .chip {
+      flex: 1;
+      background: #0A0C10;
+      border: 1px solid #2A3040;
+      border-radius: 16px;
+      padding: 10px 6px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px; font-weight: 700;
+      color: #5A6070;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .chip:hover, .chip.active {
+      background: #FF5C1A;
+      border-color: #FF5C1A;
+      color: #fff;
+    }
+
+    /* More options row */
+    .more-chips {
+      display: flex; gap: 10px;
+      margin-top: 10px;
+    }
+    .chip-sm {
+      flex: 1;
+      background: #0A0C10;
+      border: 1px solid #2A3040;
+      border-radius: 14px;
+      padding: 8px 4px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11px; font-weight: 700;
+      color: #5A6070;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .chip-sm:hover, .chip-sm.active {
+      background: #FF5C1A;
+      border-color: #FF5C1A;
+      color: #fff;
+    }
+
+    /* Summary card */
+    .summary-card { padding: 18px 20px; }
+    .fare-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid #1A2030;
+    }
+    .fare-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .fare-row.total .fare-key { font-size: 14px; font-weight: 700; color: #E8EAF0; }
+    .fare-row.total .fare-val { font-size: 18px; font-weight: 800; color: #FF5C1A; }
+    .fare-key { font-family: 'Roboto Mono', monospace; font-size: 10px; color: #5A6070; }
+    .fare-val { font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 700; color: #E8EAF0; }
+
+    /* Proceed Button */
+    .pay-section { padding: 0 22px; margin-bottom: 32px; }
+    .pay-btn {
+      width: 100%;
+      background: #FF5C1A; border: none;
+      border-radius: 25px;
+      padding: 18px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      user-select: none;
+    }
+    .pay-btn:hover { background: #E84E10; }
+    .pay-btn:active { transform: scale(0.98); }
+    .pay-btn.disabled {
+      background: #1E2330; cursor: not-allowed; transform: none;
+    }
+    .pay-btn-label { font-size: 16px; font-weight: 800; color: #fff; }
+    .pay-btn.disabled .pay-btn-label { color: #5A6070; }
+    .pay-btn-amt { font-family: 'Roboto Mono', monospace; font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.8); }
+    .pay-btn.disabled .pay-btn-amt { color: #3A4050; }
+
+    .mt14 { margin-top: 14px; }
+    .mt18 { margin-top: 18px; }
+  </style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <svg width="68" height="14" viewBox="0 0 68 14" fill="none">
+      <rect x="0"  y="7" width="3" height="5"  rx="1" fill="#888FA0"/>
+      <rect x="5"  y="4" width="3" height="8"  rx="1" fill="#888FA0"/>
+      <rect x="10" y="1" width="3" height="11" rx="1" fill="#888FA0"/>
+      <rect x="20" y="1" width="20" height="11" rx="2" stroke="#888FA0" stroke-width="1.5"/>
+      <rect x="41" y="4" width="2"  height="5"  rx="1" fill="#888FA0"/>
+      <rect x="22" y="3" width="13" height="7"  rx="1" fill="#888FA0" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-back">←</div>
+    <div class="header-title">Recharge Card</div>
+    <div class="header-icon">⚡</div>
+  </div>
+
+  <!-- Current Balance -->
+  <div class="section-label">METRO CARD</div>
+  <div class="card">
+    <div class="balance-card">
+      <div class="bal-label">CURRENT BALANCE</div>
+      <div class="bal-amount"><span>₹</span> 85<span style="font-size:22px;">.00</span></div>
+      <div class="bal-sub">Last recharged 3 days ago · ₹200</div>
+      <div class="card-row">
+        <div class="card-icon">🪪</div>
+        <div>
+          <div class="card-id">MML •••• •••• 4821</div>
+          <div class="card-type">Mumbai Metro Smart Card · Active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Amount Entry -->
+  <div class="section-label mt14">RECHARGE AMOUNT</div>
+  <div class="card">
+    <div class="amount-card">
+      <div class="amount-wrap">
+        <span class="currency-sym">₹</span>
+        <input
+          class="amount-input"
+          id="amountInput"
+          type="number"
+          inputmode="numeric"
+          placeholder="0"
+          min="10"
+          max="10000"
+          oninput="onAmountInput()"
+        />
+        <span class="amount-clear" id="clearBtn" onclick="clearAmount()">✕</span>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="chips-row">
+        <div class="chip" onclick="setAmount(100)">₹100</div>
+        <div class="chip" onclick="setAmount(200)">₹200</div>
+        <div class="chip" onclick="setAmount(500)">₹500</div>
+      </div>
+      <div class="more-chips">
+        <div class="chip-sm" onclick="setAmount(50)">₹50</div>
+        <div class="chip-sm" onclick="setAmount(300)">₹300</div>
+        <div class="chip-sm" onclick="setAmount(1000)">₹1000</div>
+        <div class="chip-sm" onclick="setAmount(2000)">₹2000</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="section-label" id="summaryLabel" style="display:none;">RECHARGE SUMMARY</div>
+  <div class="card" id="summaryCard" style="display:none;">
+    <div class="summary-card">
+      <div class="fare-row">
+        <div class="fare-key">CURRENT BALANCE</div>
+        <div class="fare-val">₹85.00</div>
+      </div>
+      <div class="fare-row">
+        <div class="fare-key">RECHARGE AMOUNT</div>
+        <div class="fare-val" id="sRecharge">₹—</div>
+      </div>
+      <div class="fare-row total">
+        <div class="fare-key">BALANCE AFTER RECHARGE</div>
+        <div class="fare-val" id="sAfter">₹—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proceed Button -->
+  <div class="pay-section mt18">
+    <button class="pay-btn disabled" id="proceedBtn" onclick="handleProceed()">
+      <span class="pay-btn-label">Proceed to Payment</span>
+      <span class="pay-btn-amt" id="btnAmt">Enter amount</span>
+    </button>
+  </div>
+
+</div>
+
+<script>
+  const presets = [50, 100, 200, 300, 500, 1000, 2000];
+  const currentBalance = 85;
+
+  function setAmount(val) {
+    document.getElementById('amountInput').value = val;
+    onAmountInput();
+  }
+
+  function onAmountInput() {
+    const raw = parseInt(document.getElementById('amountInput').value) || 0;
+    const clearBtn = document.getElementById('clearBtn');
+
+    // Toggle clear button
+    clearBtn.classList.toggle('show', raw > 0);
+
+    // Highlight matching chip
+    document.querySelectorAll('.chip, .chip-sm').forEach(c => c.classList.remove('active'));
+    if (presets.includes(raw)) {
+      document.querySelectorAll('.chip, .chip-sm').forEach(c => {
+        if (c.textContent === '₹' + raw) c.classList.add('active');
+      });
+    }
+
+    const btn = document.getElementById('proceedBtn');
+
+    if (raw >= 10) {
+      // Show summary
+      document.getElementById('summaryLabel').style.display = 'block';
+      document.getElementById('summaryCard').style.display  = 'block';
+      document.getElementById('sRecharge').textContent = '₹' + raw + '.00';
+      document.getElementById('sAfter').textContent    = '₹' + (currentBalance + raw) + '.00';
+
+      // Enable button
+      btn.classList.remove('disabled');
+      document.getElementById('btnAmt').textContent = '₹' + raw;
+    } else {
+      document.getElementById('summaryLabel').style.display = 'none';
+      document.getElementById('summaryCard').style.display  = 'none';
+      btn.classList.add('disabled');
+      document.getElementById('btnAmt').textContent = 'Enter amount';
+    }
+  }
+
+  function clearAmount() {
+    document.getElementById('amountInput').value = '';
+    onAmountInput();
+  }
+
+  window.onload = () => setAmount(200);
+
+  function handleProceed() {
+    if (document.getElementById('proceedBtn').classList.contains('disabled')) return;
+    const amt = parseInt(document.getElementById('amountInput').value) || 0;
+    alert('Proceeding to payment for ₹' + amt + ' recharge.\n(Payment screen coming soon)');
+  }
+</script>
+</body>
+</html>
